@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow Pro | Smart To-Do App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #070b19;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Glowing Orbs */
+    .bg-glow {
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      filter: blur(130px);
+      z-index: -1;
+      opacity: 0.45;
+    }
+    .glow-1 { top: -80px; left: -80px; background: #0ea5e9; }
+    .glow-2 { bottom: -80px; right: -80px; background: #8b5cf6; }
+
+    /* Top Back Navigation */
+    .top-bar {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+    .back-btn {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+    .back-btn:hover { color: #38bdf8; }
+    .storage-badge {
+      font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+    }
+
+    /* Main Glass Card */
+    .app-container {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(30, 41, 59, 0.55);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .app-header {
+      margin-bottom: 1.5rem;
+    }
+    .app-header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #38bdf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .app-header p {
+      color: #94a3b8;
+      font-size: 0.88rem;
+      margin-top: 0.2rem;
+    }
+
+    /* Input Area */
+    .input-box {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.3s;
+    }
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    select {
+      padding: 0.85rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .add-btn {
+      padding: 0.85rem 1.4rem;
+      background: linear-gradient(90deg, #0ea5e9, #8b5cf6);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.35);
+    }
+
+    /* Filter Tabs */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.9rem;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      padding: 0.4rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .filter-btn:hover { color: #f8fafc; }
+    .filter-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+    }
+
+    /* Task List */
+    ul {
+      list-style: none;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    ul::-webkit-scrollbar { width: 5px; }
+    ul::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 0.7rem;
+      transition: 0.25s;
+    }
+    li:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateX(3px);
+    }
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      flex: 1;
+      cursor: pointer;
+    }
+    .check-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: transparent;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+    li.completed .check-circle {
+      background: #38bdf8;
+      color: #070b19;
+      font-weight: bold;
+    }
+    .task-text {
+      font-size: 0.95rem;
+      color: #f1f5f9;
+      word-break: break-word;
+    }
+    li.completed .task-text {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 500;
+      margin-right: 0.6rem;
+      background: rgba(168, 85, 247, 0.15);
+      color: #c084fc;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+    .del-btn {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .del-btn:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    /* Footer Stats */
+    .footer-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .clear-btn {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .clear-btn:hover { text-decoration: underline; }
+    .empty-msg {
+      text-align: center;
+      color: #64748b;
+      padding: 2rem 0;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <div class="top-bar">
+    <a href="portfolio.html" class="back-btn">&larr; Back to Portfolio</a>
+    <span class="storage-badge">LocalStorage Synced</span>
+  </div>
+
+  <div class="app-container">
+    <div class="app-header">
+      <h1>TaskFlow Pro</h1>
+      <p>Organize your daily coding &amp; study goals</p>
+    </div>
+
+    <div class="input-box">
+      <input type="text" id="taskInput" placeholder="What do you need to get done?">
+      <select id="categorySelect">
+        <option value="Study">Study</option>
+        <option value="Coding">Coding</option>
+        <option value="Personal">Personal</option>
+      </select>
+      <button class="add-btn" onclick="addTask()">+ Add</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">Pending</button>
+      <button class="filter-btn" onclick="setFilter('completed', this)">Completed</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <div class="footer-stats">
+      <span id="pendingCount">0 tasks remaining</span>
+      <button class="clear-btn" onclick="clearCompleted()">Clear Completed</button>
+    </div>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('apexTasksPro')) || [
+      { text: "Complete ApexPlanet Task 4 Projects", category: "Coding", completed: true },
+      { text: "Practice Linux commands on Parrot OS", category: "Study", completed: false }
+    ];
+    let currentFilter = 'all';
+
+    function saveAndRender() {
+      localStorage.setItem('apexTasksPro', JSON.stringify(tasks));
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+
+      const filtered = tasks.filter(t => {
+        if (currentFilter === 'pending') return !t.completed;
+        if (currentFilter === 'completed') return t.completed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-msg">No tasks in this view. Add one above!</div>`;
+      } else {
+        filtered.forEach(task => {
+          const realIndex = tasks.indexOf(task);
+          const li = document.createElement('li');
+          if (task.completed) li.classList.add('completed');
+          li.innerHTML = `
+            <div class="task-left" onclick="toggleTask(${realIndex})">
+              <div class="check-circle">&#10003;</div>
+              <span class="task-text">${task.text}</span>
+            </div>
+            <span class="tag">${task.category}</span>
+            <button class="del-btn" onclick="deleteTask(${realIndex})">Delete</button>
+          `;
+          list.appendChild(li);
+        });
+      }
+
+      const pending = tasks.filter(t => !t.completed).length;
+      document.getElementById('pendingCount').textContent = `${pending} task${pending !== 1 ? 's' : ''} remaining`;
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const category = document.getElementById('categorySelect').value;
+      const text = input.value.trim();
+      if (text) {
+        tasks.unshift({ text, category, completed: false });
+        input.value = '';
+        saveAndRender();
+      }
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveAndRender();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveAndRender();
+    }
+
+    function clearCompleted() {
+      tasks = tasks.filter(t => !t.completed);
+      saveAndRender();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      saveAndRender();
+    }
+
+    document.getElementById('taskInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') addTask();
+    });
+
+    saveAndRender();
+  </script>
+</body>
+</html>
